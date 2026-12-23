@@ -3761,6 +3761,13 @@ class SingleStoreDropIndexConvertor extends Convertor {
 	}
 }
 
+const sqliteWritableColumnNames = (
+	columns: JsonRecreateTableStatement['columns'],
+) =>
+	columns.filter((it) => !it.generated).map((it) => `"${it.name}"`).join(
+		', ',
+	);
+
 class SQLiteRecreateTableConvertor extends Convertor {
 	can(statement: JsonStatement, dialect: Dialect): boolean {
 		return (
@@ -3771,7 +3778,7 @@ class SQLiteRecreateTableConvertor extends Convertor {
 	convert(statement: JsonRecreateTableStatement): string | string[] {
 		const { tableName, columns, compositePKs, referenceData, checkConstraints } = statement;
 
-		const columnNames = columns.map((it) => `"${it.name}"`).join(', ');
+		const columnNames = sqliteWritableColumnNames(columns);
 		const newTableName = `__new_${tableName}`;
 
 		const sqlStatements: string[] = [];
@@ -3838,7 +3845,7 @@ class LibSQLRecreateTableConvertor extends Convertor {
 	convert(statement: JsonRecreateTableStatement): string[] {
 		const { tableName, columns, compositePKs, referenceData, checkConstraints } = statement;
 
-		const columnNames = columns.map((it) => `"${it.name}"`).join(', ');
+		const columnNames = sqliteWritableColumnNames(columns);
 		const newTableName = `__new_${tableName}`;
 
 		const sqlStatements: string[] = [];

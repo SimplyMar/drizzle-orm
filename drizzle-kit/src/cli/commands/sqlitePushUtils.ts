@@ -52,9 +52,9 @@ export const _moveDataStatements = (
 
 	// move data
 	if (!dataLoss) {
-		const columns = Object.keys(json.tables[tableName].columns).map(
-			(c) => `"${c}"`,
-		);
+		const columns = Object.values(json.tables[tableName].columns)
+			.filter((column) => !column.generated)
+			.map((column) => `"${column.name}"`);
 
 		statements.push(
 			`INSERT INTO \`${newTableName}\`(${
